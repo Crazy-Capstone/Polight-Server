@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** 모든 예외를 {@link ErrorResponse} 하나의 형식으로 변환한다. */
 @Slf4j
@@ -71,6 +73,12 @@ public class GlobalExceptionHandler {
   public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException e) {
     return ResponseEntity.status(ErrorCode.POLICY_DOCUMENT_TOO_LARGE.getStatus())
         .body(ErrorResponse.of(ErrorCode.POLICY_DOCUMENT_TOO_LARGE));
+  }
+
+  @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+  public ResponseEntity<ErrorResponse> handleNotFound() {
+    return ResponseEntity.status(ErrorCode.RESOURCE_NOT_FOUND.getStatus())
+        .body(ErrorResponse.of(ErrorCode.RESOURCE_NOT_FOUND));
   }
 
   /**
